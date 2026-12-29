@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora Prorrateo Especial - Vidanet</title>
+  <style>
+    :root {
+      --primary: #001B6B;
+      --primary-light: #eef2ff;
+      --border: #cbd5e1;
+      --text: #1e293b;
+      --muted: #64748b;
+      --bg: #f8fafc;
+      --success: #0f766e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 27, 107, 0.08);
+      border-top: 6px solid var(--primary);
+      padding: 24px;
+    }
+    h1 { font-size: 1.25rem; color: var(--primary); margin: 0 0 4px 0; }
+    p.subtitle { font-size: 0.85rem; color: var(--muted); margin: 0 0 20px 0; }
+    .section { margin-bottom: 16px; }
+    label.title {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+    }
+    .radio-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .radio-btn { position: relative; }
+    .radio-btn input { position: absolute; opacity: 0; cursor: pointer; }
+    .radio-btn span {
+      display: block;
+      text-align: center;
+      padding: 10px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .radio-btn input:checked + span {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--primary); }
+    .bcv-row { display: flex; gap: 8px; }
+    .btn-clear-bcv {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-clear-bcv:hover { background: #fecaca; }
+    .result-box {
+      background: var(--primary-light);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 20px;
+    }
+    .breakdown {
+      font-size: 0.88rem;
+      line-height: 1.6;
+      border-bottom: 1px dashed #94a3b8;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .breakdown div { display: flex; justify-content: space-between; }
+    .totals { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; }
+    .totals .lbl { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+    .totals .val-usd { font-size: 1.45rem; font-weight: 800; color: var(--primary); }
+    .totals .val-bs { font-size: 1.25rem; font-weight: 800; color: var(--success); }
+    .actions { margin-top: 14px; }
+    .btn-reset {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-reset:hover { opacity: 0.92; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Prorrateo Especial (Ruedo Fin de Semana)</h1>
+  <p class="subtitle">Cálculo manual en base a 30 días • Cortes movidos a Lunes</p>
+
+  <!-- 1. Grupo de Cliente -->
+  <div class="section">
+    <label class="title">1. Grupo de Facturación</label>
+    <div class="radio-group">
+      <label class="radio-btn">
+        <input type="radio" name="grupo" value="1" checked onchange="actualizarOpciones()">
+        <span>Grupo #1 (Del 01 al 30)</span>
+      </label>
+      <label class="radio-btn">
+        <input type="radio" name="grupo" value="15" onchange="actualizarOpciones()">
+        <span>Grupo #2 (Del 15 al 14)</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- 2. Tipo de Ruedo -->
+  <div class="section">
+    <label class="title">2. Día en que cayó el corte (05 o 19)</label>
+    <div class="radio-group">
+      <label class="radio-btn">
+        <input type="radio" name="ruedo" value="7" checked onchange="actualizarOpciones()">
+        <span>Sábado → Lunes (7 días)</span>
+      </label>
+      <label class="radio-btn">
+        <input type="radio" name="ruedo" value="6" onchange="actualizarOpciones()">
+        <span>Domingo → Lunes (6 días)</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- 3. Plan del Cliente -->
+  <div class="section">
+    <label class="title" for="plan">3. Plan del Cliente</label>
+    <select id="plan" onchange="calcular()">
+      <option value="28">Contigo — $28.00</option>
+      <option value="30">Intro — $30.00</option>
+      <option value="33" selected>Ideal — $33.00</option>
+      <option value="35">Recargado — $35.00</option>
+      <option value="40">Ultra — $40.00</option>
+    </select>
+  </div>
+
+  <!-- 4. Día de Pago -->
+  <div class="section">
+    <label class="title" for="diaPago">4. Día en que el cliente paga (Reconexión)</label>
+    <select id="diaPago" onchange="calcular()"></select>
+  </div>
+
+  <!-- 5. Tasa BCV -->
+  <div class="section">
+    <label class="title" for="tasaBcv">5. Tasa BCV (Bs.)</label>
+    <div class="bcv-row">
+      <input type="number" id="tasaBcv" step="0.01" placeholder="Ej: 948.97" oninput="guardarYCalcular()">
+      <button type="button" class="btn-clear-bcv" onclick="borrarTasa()">Borrar tasa</button>
+    </div>
+  </div>
+
+  <!-- Resultados -->
+  <div class="result-box">
+    <div class="breakdown">
+      <div><span>Días de gracia consumidos:</span> <strong id="resGracia">7 días</strong></div>
+      <div><span>Días restantes del ciclo:</span> <strong id="resRestantes">0 días</strong></div>
+      <div><span>Total días activos a cobrar:</span> <strong id="resTotalDias">0 días</strong></div>
+      <div><span>Días suspendidos descontados:</span> <strong id="resDescontados">0 días</strong></div>
+    </div>
+    <div class="totals">
+      <span class="lbl">Total a cobrar ($):</span>
+      <span class="val-usd" id="resUsd">$0.00</span>
+    </div>
+    <div class="totals">
+      <span class="lbl">Total en Bolívares:</span>
+      <span class="val-bs" id="resBs">Bs. 0,00</span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn-reset" onclick="limpiarSeleccion()">Limpiar cálculo</button>
+  </div>
+</div>
+<script>
+  const STORAGE_KEY = 'vidanet_prorrateo_bcv';
+
+  window.onload = () => {
+    const savedTasa = localStorage.getItem(STORAGE_KEY);
+    if (savedTasa) {
+      document.getElementById('tasaBcv').value = savedTasa;
+    }
+    actualizarOpciones();
+  };
+
+  function guardarYCalcular() {
+    const tasa = document.getElementById('tasaBcv').value;
+    if (tasa) {
+      localStorage.setItem(STORAGE_KEY, tasa);
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+    calcular();
+  }
+
+  function borrarTasa() {
+    localStorage.removeItem(STORAGE_KEY);
+    const input = document.getElementById('tasaBcv');
+    input.value = '';
+    input.focus();
+    calcular();
+  }
+
+  function actualizarOpciones() {
+    const grupo = parseInt(document.querySelector('input[name="grupo"]:checked').value);
+    const diasGracia = parseInt(document.querySelector('input[name="ruedo"]:checked').value);
+    const selectDia = document.getElementById('diaPago');
+    const valorPrevio = selectDia.value;
+
+    selectDia.innerHTML = '';
+
+    if (grupo === 1) {
+      const primerDiaCorte = diasGracia + 1;
+      for (let d = primerDiaCorte; d <= 30; d++) {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = `Día ${String(d).padStart(2, '0')} del mes`;
+        selectDia.appendChild(opt);
+      }
+    } else {
+      const primerDiaPago = 15 + diasGracia;
+      for (let d = primerDiaPago; d <= 30; d++) {
+        const opt = document.createElement('option');
+        opt.value = `A-${d}`;
+        opt.textContent = `Día ${String(d).padStart(2, '0')} (mes actual)`;
+        selectDia.appendChild(opt);
+      }
+      for (let d = 1; d <= 14; d++) {
+        const opt = document.createElement('option');
+        opt.value = `B-${d}`;
+        opt.textContent = `Día ${String(d).padStart(2, '0')} (mes siguiente)`;
+        selectDia.appendChild(opt);
+      }
+    }
+
+    if ([...selectDia.options].some(o => o.value === valorPrevio)) {
+      selectDia.value = valorPrevio;
+    }
+
+    calcular();
+  }
+
+  function calcular() {
+    const grupo = parseInt(document.querySelector('input[name="grupo"]:checked').value);
+    const diasGracia = parseInt(document.querySelector('input[name="ruedo"]:checked').value);
+    const montoPlan = parseFloat(document.getElementById('plan').value);
+    const diaPagoVal = document.getElementById('diaPago').value;
+    const tasaBcv = parseFloat(document.getElementById('tasaBcv').value) || 0;
+
+    let diasRestantes = 0;
+
+    if (grupo === 1) {
+      const dia = parseInt(diaPagoVal);
+      diasRestantes = (30 - dia) + 1;
+    } else {
+      const [mes, diaStr] = diaPagoVal.split('-');
+      const dia = parseInt(diaStr);
+      if (mes === 'A') {
+        diasRestantes = (30 - dia) + 1 + 14;
+      } else {
+        diasRestantes = (14 - dia) + 1;
+      }
+    }
+
+    const totalDias = diasGracia + diasRestantes;
+    const diasDescontados = 30 - totalDias;
+    const montoUsd = (montoPlan / 30) * totalDias;
+    const montoBs = montoUsd * tasaBcv;
+
+    document.getElementById('resGracia').textContent = `${diasGracia} días`;
+    document.getElementById('resRestantes').textContent = `${diasRestantes} días`;
+    document.getElementById('resTotalDias').textContent = `${totalDias} días`;
+    document.getElementById('resDescontados').textContent = `${diasDescontados} días`;
+    document.getElementById('resUsd').textContent = `$${montoUsd.toFixed(2)}`;
+    document.getElementById('resBs').textContent = `Bs. ${montoBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function limpiarSeleccion() {
+    document.querySelector('input[name="grupo"][value="1"]').checked = true;
+    document.querySelector('input[name="ruedo"][value="7"]').checked = true;
+    document.getElementById('plan').value = "33";
+    actualizarOpciones();
+  }
+</script>
+
+</body>
+</html>
