@@ -310,7 +310,7 @@
 
     const totalDias = diasGracia + diasRestantes;
     const diasDescontados = 30 - totalDias;
-    const montoUsd = (montoPlan / 30) * totalDias;
+    const montoUsd = Math.round(((montoPlan / 30) * totalDias) * 100) / 100;
     const montoBs = montoUsd * tasaBcv;
 
     document.getElementById('resGracia').textContent = `${diasGracia} días`;
