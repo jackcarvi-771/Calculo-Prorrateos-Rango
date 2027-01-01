@@ -169,10 +169,10 @@
     </select>
   </div>
 
-  <!-- 4. Día de Pago -->
+    <!-- 4. Día de Pago -->
   <div class="section">
     <label class="title" for="diaPago">4. Día en que el cliente paga (Reconexión)</label>
-    <select id="diaPago" onchange="calcular()"></select>
+    <input type="number" id="diaPago" min="1" max="30" placeholder="Escribe el día (1 al 30)" oninput="calcular()">
   </div>
 
   <!-- 5. Tasa BCV -->
@@ -236,41 +236,6 @@
   }
 
     function actualizarOpciones() {
-    const grupo = parseInt(document.querySelector('input[name="grupo"]:checked').value);
-    const diasGracia = parseInt(document.querySelector('input[name="ruedo"]:checked').value);
-    const selectDia = document.getElementById('diaPago');
-    const valorPrevio = selectDia.value;
-
-    selectDia.innerHTML = '<option value="" selected>- Selecciona un día -</option>';
-
-    if (grupo === 1) {
-      const primerDiaCorte = diasGracia + 1;
-      for (let d = primerDiaCorte; d <= 30; d++) {
-        const opt = document.createElement('option');
-        opt.value = d;
-        opt.textContent = `Día ${String(d).padStart(2, '0')} del mes`;
-        selectDia.appendChild(opt);
-      }
-    } else {
-      const primerDiaPago = 15 + diasGracia;
-      for (let d = primerDiaPago; d <= 30; d++) {
-        const opt = document.createElement('option');
-        opt.value = `A-${d}`;
-        opt.textContent = `Día ${String(d).padStart(2, '0')} (mes actual)`;
-        selectDia.appendChild(opt);
-      }
-      for (let d = 1; d <= 14; d++) {
-        const opt = document.createElement('option');
-        opt.value = `B-${d}`;
-        opt.textContent = `Día ${String(d).padStart(2, '0')} (mes siguiente)`;
-        selectDia.appendChild(opt);
-      }
-    }
-
-    if (valorPrevio && [...selectDia.options].some(o => o.value === valorPrevio)) {
-      selectDia.value = valorPrevio;
-    }
-
     calcular();
   }
 
@@ -278,11 +243,13 @@
     const grupo = parseInt(document.querySelector('input[name="grupo"]:checked').value);
     const diasGracia = parseInt(document.querySelector('input[name="ruedo"]:checked').value);
     const planVal = document.getElementById('plan').value;
-    const diaPagoVal = document.getElementById('diaPago').value;
+    const diaPagoInput = document.getElementById('diaPago').value;
     const tasaBcv = parseFloat(document.getElementById('tasaBcv').value) || 0;
 
-    // Si falta plan o día, limpiar el cuadro de resultados
-    if (!planVal || !diaPagoVal) {
+    const dia = parseInt(diaPagoInput);
+
+    // Si falta plan, día, o el número está fuera de rango (1-30), limpiar resultados
+    if (!planVal || !dia || dia < 1 || dia > 30) {
       document.getElementById('resGracia').textContent = '0 días';
       document.getElementById('resRestantes').textContent = '0 días';
       document.getElementById('resTotalDias').textContent = '0 días';
@@ -296,14 +263,13 @@
     let diasRestantes = 0;
 
     if (grupo === 1) {
-      const dia = parseInt(diaPagoVal);
       diasRestantes = (30 - dia) + 1;
     } else {
-      const [mes, diaStr] = diaPagoVal.split('-');
-      const dia = parseInt(diaStr);
-      if (mes === 'A') {
+      if (dia >= 15) {
+        // Mes de facturación (del 15 al 30) -> suma los 14 días del mes siguiente
         diasRestantes = (30 - dia) + 1 + 14;
       } else {
+        // Mes siguiente (del 1 al 14) -> cuenta directo hasta el 14
         diasRestantes = (14 - dia) + 1;
       }
     }
@@ -326,7 +292,7 @@
     document.querySelector('input[name="ruedo"][value="7"]').checked = true;
     document.getElementById('plan').value = "";
     document.getElementById('diaPago').value = "";
-    actualizarOpciones();
+    calcular();
   }
 </script>
 
