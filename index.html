@@ -275,16 +275,23 @@
     }
 
     const totalDias = diasGracia + diasRestantes;
-    const diasDescontados = 30 - totalDias;
+    let textoDescontados = '';
+
+    if (totalDias <= 30) {
+      const diasDescontados = 30 - totalDias;
+      textoDescontados = `${diasDescontados} días`;
+    } else {
+      const diasExtra = totalDias - 30;
+      textoDescontados = `0 días (+${diasExtra} días mes anterior)`;
+    }
+
     const montoUsd = Math.round(((montoPlan / 30) * totalDias) * 100) / 100;
     const montoBs = montoUsd * tasaBcv;
 
     document.getElementById('resGracia').textContent = `${diasGracia} días`;
     document.getElementById('resRestantes').textContent = `${diasRestantes} días`;
     document.getElementById('resTotalDias').textContent = `${totalDias} días`;
-    document.getElementById('resDescontados').textContent = `${diasDescontados} días`;
-    document.getElementById('resUsd').textContent = `$${montoUsd.toFixed(2)}`;
-    document.getElementById('resBs').textContent = `Bs. ${montoBs.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    document.getElementById('resDescontados').textContent = textoDescontados;
   }
 
   function limpiarSeleccion() {
